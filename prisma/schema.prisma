@@ -1,0 +1,117 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  password      String
+  name          String
+  role          String     @default("BORROWER")
+  phone         String?
+  bio           String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  
+  // Relations
+  borrowRequests    BorrowRequest[]
+  reviews           Review[]
+  notifications     Notification[]
+  reviews_received  Review[]          @relation("ReviewTo")
+  
+  @@index([email])
+  @@index([role])
+}
+
+model Equipment {
+  id            String     @id @default(cuid())
+  name          String
+  description   String?
+  category      String
+  image         String?
+  totalQuantity Int        @default(1)
+  quantity      Int        @default(1)
+  condition     String     @default("GOOD")
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  
+  // Relations
+  borrowRequests BorrowRequest[]
+  
+  @@index([category])
+  @@index([quantity])
+}
+
+model BorrowRequest {
+  id            String     @id @default(cuid())
+  userId        String
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  equipmentId   String
+  equipment     Equipment  @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  
+  quantity      Int        @default(1)
+  borrowDate    DateTime
+  returnDate    DateTime
+  actualReturnDate DateTime?
+  
+  status        String     @default("PENDING")
+  rejectionReason String?
+  
+  isOverdue     Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  
+  // Relations
+  reviews       Review?
+  
+  @@index([userId])
+  @@index([equipmentId])
+  @@index([status])
+  @@index([isOverdue])
+}
+
+model Review {
+  id            String     @id @default(cuid())
+  borrowRequestId String @unique
+  borrowRequest BorrowRequest @relation(fields: [borrowRequestId], references: [id], onDelete: Cascade)
+  
+  userId        String
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  reviewBy      String
+  reviewTo      User       @relation("ReviewTo", fields: [reviewBy], references: [id], onDelete: Cascade)
+  
+  rating        Int        @default(5)
+  comment       String?
+  createdAt     DateTime   @default(now())
+  
+  @@index([userId])
+  @@index([reviewBy])
+}
+
+model Notification {
+  id            String     @id @default(cuid())
+  userId        String
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type          String
+  title         String
+  message       String
+  link          String?
+  
+  isRead        Boolean    @default(false)
+  readAt        DateTime?
+  createdAt     DateTime   @default(now())
+  
+  @@index([userId])
+  @@index([isRead])
+}

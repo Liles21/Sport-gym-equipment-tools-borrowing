@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f4ef;
+  --foreground: #1f2a2e;
+  --surface: #fffdf9;
+  --surface-soft: #f2eee7;
+  --brand: #0f766e;
+  --brand-strong: #115e59;
+  --accent: #c56b2d;
+  --accent-soft: #e7b88f;
+  --ring: #5ea7a2;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--surface-soft);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% -10%, #f4d6bc 0%, transparent 35%),
+    radial-gradient(circle at 100% 0%, #d7ece6 0%, transparent 40%),
+    linear-gradient(180deg, #f7f4ef 0%, #f3eee5 45%, #ece4d8 100%);
+  color: var(--foreground);
+  font-family: var(--font-body), "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+      120deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0) 50%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(17, 94, 89, 0.03) 0,
+      rgba(17, 94, 89, 0.03) 1px,
+      transparent 1px,
+      transparent 42px
+    );
+  z-index: -1;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display), "Trebuchet MS", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(15, 118, 110, 0.2);
+}
+
+.surface-panel {
+  background: color-mix(in oklab, var(--surface) 88%, white 12%);
+  border: 1px solid rgba(17, 94, 89, 0.12);
+  box-shadow: 0 10px 40px rgba(45, 72, 79, 0.08);
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: fade-up 0.65s ease forwards;
+}
+
+.reveal-delay-1 {
+  animation-delay: 0.08s;
+}
+
+.reveal-delay-2 {
+  animation-delay: 0.16s;
+}
+
+.reveal-delay-3 {
+  animation-delay: 0.24s;
+}
+
+@keyframes fade-up {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
